@@ -29,3 +29,19 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Environment badge (only rendered outside Production, see _Layout.cshtml) */
+.environment-badge {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.25rem;
+  background-color: #dc3545;
+  color: #fff;
+  font-weight: bold;
+  text-transform: uppercase;
+  opacity: 0.85;
+  pointer-events: none; /* clicks go through it */
+}
