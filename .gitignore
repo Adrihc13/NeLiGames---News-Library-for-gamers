@@ -486,3 +486,10 @@ $RECYCLE.BIN/
 ##
 CLAUDE.md
 .claude/
+
+##
+## SQLite local database
+##
+*.db
+*.db-shm
+*.db-wal
