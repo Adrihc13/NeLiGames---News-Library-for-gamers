@@ -9,10 +9,10 @@ public class GameConfiguration : IEntityTypeConfiguration<Game>
     public void Configure(EntityTypeBuilder<Game> builder)
     {
         builder.Property(g => g.Title)
-            .HasMaxLength(200);
+            .HasMaxLength(Game.TitleMaxLength);
 
         builder.Property(g => g.CoverUrl)
-            .HasMaxLength(500);
+            .HasMaxLength(Game.CoverUrlMaxLength);
 
         builder.HasOne(g => g.Platform)
             .WithMany(p => p.Games)

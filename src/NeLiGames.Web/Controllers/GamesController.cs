@@ -45,7 +45,7 @@ public class GamesController(
     {
         var model = new GameFormViewModel
         {
-            PlatformId = platformId ?? 0,
+            PlatformId = platformId,
             PlatformOptions = await GetPlatformOptionsAsync(cancellationToken)
         };
 

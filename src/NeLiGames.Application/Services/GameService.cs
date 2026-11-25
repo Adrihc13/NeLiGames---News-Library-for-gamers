@@ -4,6 +4,7 @@ using NeLiGames.Application.Common;
 using NeLiGames.Application.DTOs;
 using NeLiGames.Application.Errors;
 using NeLiGames.Application.Interfaces;
+using NeLiGames.Domain.Common;
 using NeLiGames.Domain.Entities;
 
 namespace NeLiGames.Application.Services;
@@ -53,11 +54,9 @@ public class GameService(IApplicationDbContext context) : IGameService
         GameInputDto input,
         CancellationToken cancellationToken = default)
     {
-        var title = input.Title?.Trim();
-
-        if (string.IsNullOrEmpty(title))
+        if (Validate(input) is { } error)
         {
-            return Result<int>.Failure(GameErrors.TitleRequired());
+            return Result<int>.Failure(error);
         }
 
         if (!await PlatformExistsAsync(input.PlatformId, cancellationToken))
@@ -67,7 +66,7 @@ public class GameService(IApplicationDbContext context) : IGameService
 
         var game = new Game
         {
-            Title = title,
+            Title = input.Title.Trim(),
             ReleaseDate = input.ReleaseDate,
             CoverUrl = input.CoverUrl.NormalizeOptional(),
             Summary = input.Summary.NormalizeOptional(),
@@ -93,11 +92,9 @@ public class GameService(IApplicationDbContext context) : IGameService
             return Result.Failure(GameErrors.NotFound(id));
         }
 
-        var title = input.Title?.Trim();
-
-        if (string.IsNullOrEmpty(title))
+        if (Validate(input) is { } error)
         {
-            return Result.Failure(GameErrors.TitleRequired());
+            return Result.Failure(error);
         }
 
         if (!await PlatformExistsAsync(input.PlatformId, cancellationToken))
@@ -105,7 +102,7 @@ public class GameService(IApplicationDbContext context) : IGameService
             return Result.Failure(GameErrors.PlatformNotFound(input.PlatformId));
         }
 
-        game.Title = title;
+        game.Title = input.Title.Trim();
         game.ReleaseDate = input.ReleaseDate;
         game.CoverUrl = input.CoverUrl.NormalizeOptional();
         game.Summary = input.Summary.NormalizeOptional();
@@ -132,6 +129,52 @@ public class GameService(IApplicationDbContext context) : IGameService
         await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
+    }
+
+    // Rules that only need the input (no database access).
+    // Returns the first broken rule, or null when the input is valid.
+    private static Error? Validate(GameInputDto input)
+    {
+        var title = input.Title?.Trim();
+
+        if (string.IsNullOrEmpty(title))
+        {
+            return GameErrors.TitleRequired();
+        }
+
+        if (title.Length > Game.TitleMaxLength)
+        {
+            return GameErrors.TitleTooLong(Game.TitleMaxLength);
+        }
+
+        var coverUrl = input.CoverUrl.NormalizeOptional();
+
+        if (coverUrl is not null)
+        {
+            if (coverUrl.Length > Game.CoverUrlMaxLength)
+            {
+                return GameErrors.CoverUrlTooLong(Game.CoverUrlMaxLength);
+            }
+
+            if (!IsHttpUrl(coverUrl))
+            {
+                return GameErrors.InvalidCoverUrl();
+            }
+        }
+
+        if (input.ReleaseDate?.Year is < ReleaseYearLimits.Min or > ReleaseYearLimits.Max)
+        {
+            return GameErrors.InvalidReleaseDate(ReleaseYearLimits.Min, ReleaseYearLimits.Max);
+        }
+
+        return null;
+    }
+
+    // Only absolute http/https URLs are accepted (rejects "cover.jpg", "ftp://..." or "javascript:...").
+    private static bool IsHttpUrl(string value)
+    {
+        return Uri.TryCreate(value, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
     }
 
     private Task<bool> PlatformExistsAsync(

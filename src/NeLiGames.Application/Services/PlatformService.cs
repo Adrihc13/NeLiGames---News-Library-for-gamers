@@ -4,6 +4,7 @@ using NeLiGames.Application.Common;
 using NeLiGames.Application.DTOs;
 using NeLiGames.Application.Errors;
 using NeLiGames.Application.Interfaces;
+using NeLiGames.Domain.Common;
 using NeLiGames.Domain.Entities;
 
 namespace NeLiGames.Application.Services;
@@ -43,12 +44,12 @@ public class PlatformService(IApplicationDbContext context) : IPlatformService
         PlatformInputDto input,
         CancellationToken cancellationToken = default)
     {
-        var name = input.Name?.Trim();
-
-        if (string.IsNullOrEmpty(name))
+        if (Validate(input) is { } error)
         {
-            return Result<int>.Failure(PlatformErrors.NameRequired());
+            return Result<int>.Failure(error);
         }
+
+        var name = input.Name.Trim();
 
         if (await NameExistsAsync(name, excludeId: null, cancellationToken))
         {
@@ -81,12 +82,12 @@ public class PlatformService(IApplicationDbContext context) : IPlatformService
             return Result.Failure(PlatformErrors.NotFound(id));
         }
 
-        var name = input.Name?.Trim();
-
-        if (string.IsNullOrEmpty(name))
+        if (Validate(input) is { } error)
         {
-            return Result.Failure(PlatformErrors.NameRequired());
+            return Result.Failure(error);
         }
+
+        var name = input.Name.Trim();
 
         if (await NameExistsAsync(name, excludeId: id, cancellationToken))
         {
@@ -126,6 +127,36 @@ public class PlatformService(IApplicationDbContext context) : IPlatformService
         await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
+    }
+
+    // Rules that only need the input (no database access).
+    // Returns the first broken rule, or null when the input is valid.
+    private static Error? Validate(PlatformInputDto input)
+    {
+        var name = input.Name?.Trim();
+
+        if (string.IsNullOrEmpty(name))
+        {
+            return PlatformErrors.NameRequired();
+        }
+
+        if (name.Length > Platform.NameMaxLength)
+        {
+            return PlatformErrors.NameTooLong(Platform.NameMaxLength);
+        }
+
+        if (input.Manufacturer.NormalizeOptional()?.Length > Platform.ManufacturerMaxLength)
+        {
+            return PlatformErrors.ManufacturerTooLong(Platform.ManufacturerMaxLength);
+        }
+
+        // Pattern matching: true only when there is a year and it is outside the range.
+        if (input.ReleaseYear is < ReleaseYearLimits.Min or > ReleaseYearLimits.Max)
+        {
+            return PlatformErrors.InvalidReleaseYear(ReleaseYearLimits.Min, ReleaseYearLimits.Max);
+        }
+
+        return null;
     }
 
     // Case-insensitive check ("ps1" == "PS1"). ToLower() is translated to lower() in SQLite
