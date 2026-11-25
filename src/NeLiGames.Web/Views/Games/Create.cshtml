@@ -1,0 +1,17 @@
+@model GameFormViewModel
+@{
+    ViewData["Title"] = "New game";
+}
+
+<h1>New game</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <partial name="_GameForm" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

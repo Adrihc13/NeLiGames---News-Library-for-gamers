@@ -1,4 +1,4 @@
-namespace NeLiGames.Web.Models;
+namespace NeLiGames.Web.ViewModels;
 
 public class ErrorViewModel
 {

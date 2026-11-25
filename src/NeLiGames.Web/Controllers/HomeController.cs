@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using NeLiGames.Web.Models;
+using NeLiGames.Web.ViewModels;
 
 namespace NeLiGames.Web.Controllers;
 

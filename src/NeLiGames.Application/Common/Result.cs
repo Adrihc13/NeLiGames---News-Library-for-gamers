@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace NeLiGames.Application.Common;
 
 // Describes why an operation failed (an expected business error, not an exception).
@@ -12,7 +14,11 @@ public class Result
         Error = error;
     }
 
+    // Tells the compiler that Error is not null when IsSuccess is false,
+    // so callers can use result.Error without the null-forgiving operator (!).
+    [MemberNotNullWhen(false, nameof(Error))]
     public bool IsSuccess { get; }
+
     public Error? Error { get; }
 
     public static Result Success() => new(true, null);

@@ -1,0 +1,39 @@
+@model GameFormViewModel
+@* Form fields shared by Create and Edit. The <form> element lives in each view. *@
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label">Title</label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="PlatformId" class="form-label">Platform</label>
+    @* asp-items fills the options; asp-for selects the one matching Model.PlatformId. *@
+    <select asp-for="PlatformId" asp-items="Model.PlatformOptions" class="form-select">
+        <option value="">-- Select a platform --</option>
+    </select>
+    <span asp-validation-for="PlatformId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ReleaseDate" class="form-label">Release date</label>
+    <input asp-for="ReleaseDate" type="date" class="form-control" />
+    <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="CoverUrl" class="form-label">Cover URL</label>
+    <input asp-for="CoverUrl" type="url" class="form-control" />
+    <span asp-validation-for="CoverUrl" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Summary" class="form-label">Summary</label>
+    <textarea asp-for="Summary" rows="4" class="form-control"></textarea>
+    <span asp-validation-for="Summary" class="text-danger"></span>
+</div>
