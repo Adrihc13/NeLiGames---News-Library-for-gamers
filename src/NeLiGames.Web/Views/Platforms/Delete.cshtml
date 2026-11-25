@@ -1,0 +1,33 @@
+@model PlatformDto
+@{
+    ViewData["Title"] = "Delete platform";
+    var hasGames = Model.GameCount > 0;
+}
+
+<h1>Delete platform</h1>
+
+@if (hasGames)
+{
+    <div class="alert alert-warning">
+        <strong>@Model.Name</strong> has @Model.GameCount game(s) and cannot be deleted.
+        Delete its games or move them to another platform first.
+    </div>
+}
+else
+{
+    <p>Are you sure you want to delete <strong>@Model.Name</strong>? This action cannot be undone.</p>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Manufacturer</dt>
+    <dd class="col-sm-9">@(Model.Manufacturer ?? "—")</dd>
+
+    <dt class="col-sm-3">Release year</dt>
+    <dd class="col-sm-9">@(Model.ReleaseYear?.ToString() ?? "—")</dd>
+</dl>
+
+@* Deleting is a POST (never a GET link), protected by the anti-forgery token. *@
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger" disabled="@hasGames">Delete</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>

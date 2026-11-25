@@ -1,0 +1,64 @@
+@model GameListViewModel
+@{
+    ViewData["Title"] = "Games";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Games</h1>
+    <a asp-action="Create" asp-route-platformId="@Model.PlatformId" class="btn btn-primary">New game</a>
+</div>
+
+@* GET form: the filter becomes part of the URL (/Games?platformId=4), so it can be bookmarked or shared. *@
+<form asp-action="Index" method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <label asp-for="PlatformId" class="col-form-label">Platform</label>
+    </div>
+    <div class="col-auto">
+        <select asp-for="PlatformId" asp-items="Model.PlatformOptions" class="form-select">
+            <option value="">All platforms</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        @if (Model.PlatformId is not null)
+        {
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        }
+    </div>
+</form>
+
+@if (Model.Games.Count == 0)
+{
+    <p class="text-muted">No games found.</p>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Platform</th>
+                <th>Release date</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var game in Model.Games)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@game.Id">@game.Title</a>
+                    </td>
+                    <td>
+                        <a asp-controller="Platforms" asp-action="Details" asp-route-id="@game.PlatformId">@game.PlatformName</a>
+                    </td>
+                    <td>@(game.ReleaseDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@game.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@game.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

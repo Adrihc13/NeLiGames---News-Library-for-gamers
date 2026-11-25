@@ -1,0 +1,13 @@
+@model GameDto
+@{
+    ViewData["Title"] = "Delete game";
+}
+
+<h1>Delete game</h1>
+
+<p>Are you sure you want to delete <strong>@Model.Title</strong> (@Model.PlatformName)? This action cannot be undone.</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+</form>

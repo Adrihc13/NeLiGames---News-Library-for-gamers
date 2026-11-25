@@ -1,0 +1,22 @@
+@model PlatformFormViewModel
+@{
+    ViewData["Title"] = "Edit platform";
+}
+
+<h1>Edit platform</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <partial name="_PlatformForm" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@* Client-side validation: jQuery Validation reads the data-val-* attributes generated from the ViewModel. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,23 @@
+@model PlatformFormViewModel
+@{
+    ViewData["Title"] = "New platform";
+}
+
+<h1>New platform</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        @* The form tag helper adds the hidden anti-forgery token automatically. *@
+        <form asp-action="Create" method="post">
+            <partial name="_PlatformForm" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@* Client-side validation: jQuery Validation reads the data-val-* attributes generated from the ViewModel. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

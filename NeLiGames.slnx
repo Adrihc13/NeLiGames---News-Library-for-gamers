@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NeLiGames.Application/NeLiGames.Application.csproj" />
+    <Project Path="src/NeLiGames.Domain/NeLiGames.Domain.csproj" />
+    <Project Path="src/NeLiGames.Infrastructure/NeLiGames.Infrastructure.csproj" />
+    <Project Path="src/NeLiGames.Web/NeLiGames.Web.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,25 @@
+@model PlatformFormViewModel
+@* Form fields shared by Create and Edit. The <form> element lives in each view. *@
+
+@* Errors added with ModelState.AddModelError(string.Empty, ...) (business errors from the service). *@
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Manufacturer" class="form-label"></label>
+    <input asp-for="Manufacturer" class="form-control" />
+    <span asp-validation-for="Manufacturer" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ReleaseYear" class="form-label"></label>
+    <input asp-for="ReleaseYear" class="form-control" />
+    <span asp-validation-for="ReleaseYear" class="text-danger"></span>
+</div>
