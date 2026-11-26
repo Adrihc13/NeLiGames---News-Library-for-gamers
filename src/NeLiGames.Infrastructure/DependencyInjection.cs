@@ -1,8 +1,11 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NeLiGames.Application.Interfaces;
+using NeLiGames.Domain.Common;
+using NeLiGames.Infrastructure.Identity;
 using NeLiGames.Infrastructure.Persistence;
 using NeLiGames.Infrastructure.Persistence.Seed;
 
@@ -32,6 +35,42 @@ public static class DependencyInjection
 
         services.AddScoped<IApplicationDbContext>(provider =>
             provider.GetRequiredService<ApplicationDbContext>());
+
+        return services;
+    }
+
+    // Registers ASP.NET Core Identity (UserManager, SignInManager, RoleManager and the
+    // authentication cookie) using the same database through ApplicationDbContext.
+    // Web-specific cookie settings (login/access denied paths) are configured in Web.
+    public static IServiceCollection AddIdentityServices(this IServiceCollection services)
+    {
+        services
+            .AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+
+                // Locks the account for 5 minutes after 5 failed login attempts (brute-force protection).
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.AllowedForNewUsers = true;
+
+                options.User.RequireUniqueEmail = true;
+                options.User.AllowedUserNameCharacters = ApplicationUser.AllowedUserNameCharacters;
+
+                // No email confirmation until notification emails are added (phase 8).
+                options.SignIn.RequireConfirmedAccount = false;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+        // Single place where permissions are mapped to roles.
+        services.AddAuthorizationBuilder()
+            .AddPolicy(Policies.CanManageCatalog, policy => policy.RequireRole(Roles.Admin, Roles.Moderator))
+            .AddPolicy(Policies.CanDeleteCatalog, policy => policy.RequireRole(Roles.Admin));
 
         return services;
     }

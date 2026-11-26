@@ -1,15 +1,22 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NeLiGames.Application.Errors;
 using NeLiGames.Application.Interfaces;
+using NeLiGames.Domain.Common;
 using NeLiGames.Web.ViewModels;
 
 namespace NeLiGames.Web.Controllers;
 
 // Thin controller: it only translates HTTP <-> service calls.
 // All business rules live in IPlatformService.
+//
+// Secure by default: every action requires CanManageCatalog unless marked [AllowAnonymous],
+// so a new action added later is protected even if nobody remembers to mark it.
+[Authorize(Policy = Policies.CanManageCatalog)]
 public class PlatformsController(IPlatformService platformService) : Controller
 {
     // GET: /Platforms
+    [AllowAnonymous]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var platforms = await platformService.GetAllAsync(cancellationToken);
@@ -18,6 +25,7 @@ public class PlatformsController(IPlatformService platformService) : Controller
     }
 
     // GET: /Platforms/Details/{id}
+    [AllowAnonymous]
     public async Task<IActionResult> Details(
         int id,
         CancellationToken cancellationToken)
@@ -107,6 +115,8 @@ public class PlatformsController(IPlatformService platformService) : Controller
     }
 
     // GET: /Platforms/Delete/{id} (confirmation page)
+    // Policies add up: the class policy (CanManageCatalog) AND this one must both pass.
+    [Authorize(Policy = Policies.CanDeleteCatalog)]
     public async Task<IActionResult> Delete(
         int id,
         CancellationToken cancellationToken)
@@ -121,6 +131,7 @@ public class PlatformsController(IPlatformService platformService) : Controller
     // has a different name and [ActionName] maps it to the same "Delete" URL.
     [HttpPost]
     [ActionName(nameof(Delete))]
+    [Authorize(Policy = Policies.CanDeleteCatalog)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(
         int id,

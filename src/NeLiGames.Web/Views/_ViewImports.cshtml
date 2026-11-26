@@ -1,4 +1,8 @@
 ﻿@using NeLiGames.Web
 @using NeLiGames.Application.DTOs
 @using NeLiGames.Web.ViewModels
+@using NeLiGames.Domain.Common
+@using Microsoft.AspNetCore.Authorization
+@* Available in every view: checks policies to show or hide buttons (the controllers still enforce them). *@
+@inject IAuthorizationService AuthorizationService
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

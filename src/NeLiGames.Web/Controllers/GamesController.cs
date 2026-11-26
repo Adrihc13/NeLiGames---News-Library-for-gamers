@@ -1,18 +1,23 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using NeLiGames.Application.DTOs;
 using NeLiGames.Application.Errors;
 using NeLiGames.Application.Interfaces;
+using NeLiGames.Domain.Common;
 using NeLiGames.Web.ViewModels;
 
 namespace NeLiGames.Web.Controllers;
 
+// Secure by default: every action requires CanManageCatalog unless marked [AllowAnonymous].
+[Authorize(Policy = Policies.CanManageCatalog)]
 public class GamesController(
     IGameService gameService,
     IPlatformService platformService) : Controller
 {
     // GET: /Games
     // GET: /Games?platformId={platformId}
+    [AllowAnonymous]
     public async Task<IActionResult> Index(
         int? platformId,
         CancellationToken cancellationToken)
@@ -28,6 +33,7 @@ public class GamesController(
     }
 
     // GET: /Games/Details/{id}
+    [AllowAnonymous]
     public async Task<IActionResult> Details(
         int id,
         CancellationToken cancellationToken)
@@ -130,6 +136,7 @@ public class GamesController(
     }
 
     // GET: /Games/Delete/{id} (confirmation page)
+    [Authorize(Policy = Policies.CanDeleteCatalog)]
     public async Task<IActionResult> Delete(
         int id,
         CancellationToken cancellationToken)
@@ -142,6 +149,7 @@ public class GamesController(
     // POST: /Games/Delete/{id}
     [HttpPost]
     [ActionName(nameof(Delete))]
+    [Authorize(Policy = Policies.CanDeleteCatalog)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(
         int id,

@@ -1,6 +1,7 @@
 @model GameDto
 @{
     ViewData["Title"] = Model.Title;
+    var canManage = (await AuthorizationService.AuthorizeAsync(User, Policies.CanManageCatalog)).Succeeded;
 }
 
 <div class="row">
@@ -27,7 +28,10 @@
             <dd class="col-sm-9">@(Model.Summary ?? "—")</dd>
         </dl>
 
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        @if (canManage)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        }
         <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
     </div>
 </div>

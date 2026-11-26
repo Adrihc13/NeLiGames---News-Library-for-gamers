@@ -1,0 +1,25 @@
+@* Right side of the navbar: account links depending on whether the user is logged in.
+   User is the ClaimsPrincipal built by UseAuthentication() from the Identity cookie. *@
+<ul class="navbar-nav">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item">
+            <span class="nav-link text-dark">Hello, <strong>@User.Identity.Name</strong></span>
+        </li>
+        <li class="nav-item">
+            @* Logout is a POST with anti-forgery token, so it needs a small form instead of a link. *@
+            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                <button type="submit" class="nav-link btn btn-link text-dark">Log out</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Register</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Log in</a>
+        </li>
+    }
+</ul>
