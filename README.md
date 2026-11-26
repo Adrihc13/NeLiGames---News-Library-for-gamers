@@ -1,6 +1,6 @@
 # NeLiGames — News & Library for gamers
 
-> 🚧 **Work in progress.** Phase 1 (Base) is complete. See the [roadmap](#roadmap) for the current status.
+> 🚧 **Work in progress.** Phases 1–2 (Base and Users) are complete. See the [roadmap](#roadmap) for the current status.
 
 NeLiGames is a web app for gamers. You can manage your personal game collection from any era and platform (from NES and PS1 to the latest consoles), rate and review games, and follow upcoming releases and gaming news.
 
@@ -11,7 +11,8 @@ Built with **ASP.NET Core MVC**, **Entity Framework Core** and a layered archite
 - [x] Platform and game catalog with full CRUD
 - [x] Filter games by platform
 - [x] Server-side and client-side validation with clear error messages
-- [ ] User accounts and roles (User, Moderator, Admin)
+- [x] User accounts and roles (User, Moderator, Admin), with login by email or user name
+- [x] Public catalog for visitors; only Moderators and Admins can manage it
 - [ ] Personal library: condition, purchase price, estimated value and notes, plus a statistics dashboard
 - [ ] Reviews (1–10), average scores and rankings per platform
 - [ ] Game search and import from the IGDB API
@@ -23,8 +24,8 @@ Built with **ASP.NET Core MVC**, **Entity Framework Core** and a layered archite
 | # | Phase | Status |
 |---|---|---|
 | 1 | **Base:** layered solution, EF Core + SQLite, migrations, seed data, CRUD, validation | ✅ Done |
-| 2 | **Users:** ASP.NET Core Identity, registration, login and roles | ⏳ Next |
-| 3 | **Library:** personal collection with owner-based authorization, and a statistics dashboard | |
+| 2 | **Users:** ASP.NET Core Identity, registration, login, roles and authorization policies | ✅ Done |
+| 3 | **Library:** personal collection with owner-based authorization, and a statistics dashboard | ⏳ Next |
 | 4 | **Reviews:** scores, reviews, averages and rankings | |
 | 5 | **IGDB:** search the IGDB catalog and import games with their covers | |
 | 6 | **News:** upcoming releases and RSS headlines, with caching | |
@@ -38,6 +39,7 @@ Built with **ASP.NET Core MVC**, **Entity Framework Core** and a layered archite
 - **ASP.NET Core MVC** (Razor views, Tag Helpers, Bootstrap)
 - **Entity Framework Core 10:** code-first, Fluent API configuration and migrations
 - **SQLite** for development (moving to SQL Server / Azure SQL is planned)
+- **ASP.NET Core Identity:** cookie authentication, roles and policy-based authorization
 - **jQuery Validation** for client-side validation, generated from DataAnnotations
 
 ## Architecture
@@ -86,6 +88,16 @@ In the **Development** environment, the app automatically:
 
 Sample data is controlled by the `Database:SeedSampleData` setting, which is `false` by default and only enabled in `appsettings.Development.json`.
 
+### Development admin user (optional)
+
+In Development, the app can create an admin user on startup. Its email (`admin@neligames.local`) and user name (`Admin`) are set in `appsettings.Development.json`. The password is a secret, so it is stored with [User Secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets), outside the repository:
+
+```bash
+dotnet user-secrets set "SeedAdmin:Password" "<your-password>" --project src/NeLiGames.Web
+```
+
+The password must have at least 8 characters, with upper case, lower case and a digit. Without it, the app still starts and logs a warning. See [`appsettings.example.json`](src/NeLiGames.Web/appsettings.example.json) for every available setting.
+
 ### Database migrations (optional)
 
 ```bash
@@ -102,6 +114,9 @@ dotnet ef migrations add <Name> --project src/NeLiGames.Infrastructure --startup
 - **Single source of truth for limits.** Maximum lengths and the valid year range are `const` values in Domain, used by EF Core, the services and the form attributes.
 - **No hand-written SQL.** Only LINQ/EF Core is used, so switching from SQLite to SQL Server only requires changing the provider.
 - **Retro as a filter, not a flag.** "Classic" games are found by release date, with no `IsRetro` column.
+- **Policy-based authorization, secure by default.** Controllers require a policy at class level (`CanManageCatalog`) and only read actions are marked `[AllowAnonymous]`, so new actions are protected by default. Policies are mapped to roles in a single place.
+- **Identity stays out of the domain.** `ApplicationUser` lives in Infrastructure. Domain entities will reference users only by their `UserId`, so Domain keeps zero dependencies.
+- **Account security.** Login by email or user name (user names cannot contain `@`), a generic "invalid login" message, account lockout after 5 failed attempts, local-only return URLs (no open redirect) and secrets kept in User Secrets.
 
 ## License
 

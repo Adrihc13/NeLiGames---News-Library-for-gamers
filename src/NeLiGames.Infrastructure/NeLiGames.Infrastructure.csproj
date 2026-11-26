@@ -4,7 +4,14 @@
     <ProjectReference Include="..\NeLiGames.Application\NeLiGames.Application.csproj" />
   </ItemGroup>
 
+  <!-- Shared ASP.NET Core framework (installed with the SDK, not a NuGet package):
+       needed for AddIdentity, SignInManager and the authentication cookie. -->
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
   </ItemGroup>
 

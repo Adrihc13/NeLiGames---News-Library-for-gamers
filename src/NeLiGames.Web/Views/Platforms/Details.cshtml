@@ -1,6 +1,7 @@
 @model PlatformDto
 @{
     ViewData["Title"] = Model.Name;
+    var canManage = (await AuthorizationService.AuthorizeAsync(User, Policies.CanManageCatalog)).Succeeded;
 }
 
 <h1>@Model.Name</h1>
@@ -17,6 +18,9 @@
 </dl>
 
 <a asp-controller="Games" asp-action="Index" asp-route-platformId="@Model.Id" class="btn btn-outline-primary">View games</a>
-<a asp-controller="Games" asp-action="Create" asp-route-platformId="@Model.Id" class="btn btn-outline-primary">Add game</a>
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+@if (canManage)
+{
+    <a asp-controller="Games" asp-action="Create" asp-route-platformId="@Model.Id" class="btn btn-outline-primary">Add game</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+}
 <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>

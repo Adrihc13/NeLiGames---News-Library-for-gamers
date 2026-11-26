@@ -1,11 +1,16 @@
 @model IReadOnlyList<PlatformDto>
 @{
     ViewData["Title"] = "Platforms";
+    var canManage = (await AuthorizationService.AuthorizeAsync(User, Policies.CanManageCatalog)).Succeeded;
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, Policies.CanDeleteCatalog)).Succeeded;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="mb-0">Platforms</h1>
-    <a asp-action="Create" class="btn btn-primary">New platform</a>
+    @if (canManage)
+    {
+        <a asp-action="Create" class="btn btn-primary">New platform</a>
+    }
 </div>
 
 @if (Model.Count == 0)
@@ -21,7 +26,10 @@ else
                 <th>Manufacturer</th>
                 <th class="text-end">Release year</th>
                 <th class="text-end">Games</th>
-                <th></th>
+                @if (canManage)
+                {
+                    <th></th>
+                }
             </tr>
         </thead>
         <tbody>
@@ -34,10 +42,16 @@ else
                     <td>@(platform.Manufacturer ?? "—")</td>
                     <td class="text-end">@(platform.ReleaseYear?.ToString() ?? "—")</td>
                     <td class="text-end">@platform.GameCount</td>
-                    <td class="text-end text-nowrap">
-                        <a asp-action="Edit" asp-route-id="@platform.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
-                        <a asp-action="Delete" asp-route-id="@platform.Id" class="btn btn-sm btn-outline-danger">Delete</a>
-                    </td>
+                    @if (canManage)
+                    {
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@platform.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            @if (canDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@platform.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            }
+                        </td>
+                    }
                 </tr>
             }
         </tbody>
